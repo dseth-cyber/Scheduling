@@ -1,0 +1,64 @@
+services:
+  scheduler:
+    build: .
+    container_name: flexpack-scheduler
+    # No host port published — reachable only via the nginx service below
+    # (P2.3: "stop exposing the port directly"). Still on 3002 internally,
+    # on the shared docker network so nginx can proxy_pass to it by name.
+    environment:
+      # Scheduler logic (Sunday skip, due dates) assumes factory-local time
+      - TZ=Asia/Bangkok
+      # DB access — the app is Postgres-backed as of P1.3 (sql.js retired)
+      - DATABASE_URL=postgres://scheduler:scheduler_dev@postgres:5432/scheduler
+      # Separate database for golden tests (test/helpers-pg.js) — keeps
+      # TRUNCATE-per-scenario test runs from ever touching dev/app data
+      - TEST_DATABASE_URL=postgres://scheduler:scheduler_dev@postgres:5432/scheduler_test
+      # P2.1 auth — CHANGE these before any deployment reachable outside
+      # localhost. JWT_SECRET signs tokens; the 4 *_PASSWORD vars seed one
+      # default account per role (superadmin/admin/planner/viewer) on first
+      # boot only (see server.ts seedDefaultUsers()) — one var per role, no
+      # ambiguity about which account a password controls.
+      - JWT_SECRET=dev-only-change-before-deploying
+      - SUPERADMIN_PASSWORD=changeme-admin
+      - ADMIN_PASSWORD=changeme-manager
+      - PLANNER_PASSWORD=changeme-planner
+      - VIEWER_PASSWORD=changeme-viewer
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  nginx:
+    build: ./nginx
+    container_name: flexpack-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - scheduler
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:15
+    container_name: flexpack-postgres
+    environment:
+      POSTGRES_USER: scheduler
+      POSTGRES_PASSWORD: scheduler_dev
+      POSTGRES_DB: scheduler
+      TZ: Asia/Bangkok
+    ports:
+      # 5433 on the host to avoid clashing with any other local Postgres
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Auto-applied in filename order on first init of an empty data dir
+      - ./db/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scheduler -d scheduler"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  pgdata:

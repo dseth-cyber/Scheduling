@@ -1,0 +1,16 @@
+node_modules/
+dist/
+data/
+backups/
+.env
+
+# Compiled output of the TS backend (server.ts, scheduler-pg.ts, db-pg.ts,
+# config.ts, auth.ts) — tsc emits these in-place next to their sources
+# (see tsconfig.json). scheduler.js/db-compat.js are hand-written JS (the
+# frozen sqlite regression baseline) and are NOT generated, so they're
+# intentionally excluded from this list.
+/server.js
+/scheduler-pg.js
+/db-pg.js
+/config.js
+/auth.js

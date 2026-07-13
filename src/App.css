@@ -1,0 +1,131 @@
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{overflow-y:scroll}body{font-family:'Inter',system-ui,sans-serif;background:#f0f4f8;color:#1e2a3a;font-size:14px;line-height:1.5}
+
+/* ── Shell ── */
+.app-header{background:linear-gradient(135deg,#0d2137,#1a4068);color:#fff;padding:0 24px;display:flex;align-items:center;gap:24px;height:54px;box-shadow:0 2px 8px rgba(0,0,0,.35);position:sticky;top:0;z-index:100}
+.app-header h1{font-size:17px;font-weight:700;white-space:nowrap}
+.app-header .sub{font-size:11px;opacity:.55;font-weight:400}
+.nav-tabs{display:flex;gap:3px;margin-left:auto}
+.nav-tab{padding:5px 16px;border:none;border-radius:5px;background:transparent;color:rgba(255,255,255,.65);font-size:13px;font-weight:500;cursor:pointer;transition:background .15s,color .15s}
+.nav-tab:hover{background:rgba(255,255,255,.1);color:#fff}
+.nav-tab.active{background:rgba(255,255,255,.18);color:#fff}
+.page{padding:20px 24px;max-width:1600px;margin:0 auto}
+
+/* ── Cards ── */
+.card{background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.08),0 2px 12px rgba(0,0,0,.04)}
+.card-header{padding:14px 18px;border-bottom:1px solid #e8ecf2;display:flex;align-items:center;gap:10px}
+.card-title{font-size:14px;font-weight:600;color:#1a3a5c}
+.card-body{padding:18px}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border:none;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;transition:opacity .15s;white-space:nowrap}
+.btn:hover{opacity:.85}
+.btn-primary{background:#1a6bbf;color:#fff}
+.btn-success{background:#2e7d32;color:#fff}
+.btn-warning{background:#e65100;color:#fff}
+.btn-danger{background:#c62828;color:#fff}
+.btn-secondary{background:#e8ecf2;color:#1e2a3a}
+.btn-ghost{background:transparent;color:#1a6bbf;border:1px solid #c5d4e8}
+.btn-sm{padding:4px 10px;font-size:12px}
+.btn-icon{padding:5px;border-radius:5px;background:transparent;border:none;cursor:pointer;color:#6b7c93;font-size:14px}
+.btn-icon:hover{background:#eef2f7;color:#1e2a3a}
+
+/* ── Table ── */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:9px 12px;background:#f4f7fb;color:#4a5c70;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.4px;border-bottom:2px solid #e0e8f2;white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid #eef2f7;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#f8fafc}
+
+/* ── Badges ── */
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.badge-pending{background:#e3f0fd;color:#1565c0}
+.badge-at_risk{background:#fdecea;color:#b71c1c}
+.badge-in_progress{background:#e8f5e9;color:#2e7d32}
+.badge-completed{background:#ede7f6;color:#4527a0}
+
+/* ── Forms ── */
+.form-group{margin-bottom:12px}
+.form-group label{display:block;font-size:11px;font-weight:600;color:#4a5c70;margin-bottom:3px;text-transform:uppercase;letter-spacing:.3px}
+.form-control{width:100%;padding:7px 10px;border:1px solid #d0dbe8;border-radius:5px;font-size:13px;color:#1e2a3a;background:#fff;transition:border-color .15s}
+.form-control:focus{outline:none;border-color:#1a6bbf;box-shadow:0 0 0 3px rgba(26,107,191,.1)}
+select.form-control{cursor:pointer}
+.form-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ── Time input ── */
+.time-input{display:flex;align-items:center;gap:4px}
+.time-input input{width:54px;padding:6px 8px;border:1px solid #d0dbe8;border-radius:5px;font-size:13px;text-align:center}
+.time-input input:focus{outline:none;border-color:#1a6bbf}
+.time-input select{padding:6px 4px;border:1px solid #d0dbe8;border-radius:5px;font-size:13px;background:#fff;cursor:pointer}
+.time-input select:focus{outline:none;border-color:#1a6bbf}
+.time-input span{font-size:12px;color:#6b7c93;font-weight:500}
+
+/* ── Modal ── */
+.overlay{position:fixed;inset:0;background:rgba(10,20,35,.55);z-index:1000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+.modal{background:#fff;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.25);width:92%;max-width:760px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.modal-hd{padding:16px 22px;border-bottom:1px solid #e8ecf2;display:flex;align-items:center;justify-content:space-between}
+.modal-hd h2{font-size:15px;font-weight:700;color:#1a3a5c}
+.modal-bd{padding:22px;overflow-y:auto;flex:1}
+.modal-ft{padding:12px 22px;border-top:1px solid #e8ecf2;display:flex;gap:8px;justify-content:flex-end}
+
+/* ── Toolbar ── */
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar-gap{flex:1}
+
+/* ── Section header ── */
+.sec-title{font-size:11px;font-weight:700;color:#4a5c70;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;padding-bottom:5px;border-bottom:2px solid #e8ecf2}
+
+/* ── Process section in form ── */
+.proc-section{border:1px solid #e8ecf2;border-radius:8px;padding:12px 14px;margin-bottom:10px;background:#fafbfd}
+.proc-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.proc-header label{font-size:13px;font-weight:600;color:#1e2a3a;cursor:pointer;user-select:none}
+.proc-times{display:flex;gap:20px;flex-wrap:wrap}
+.proc-times .time-field label{display:block;font-size:11px;color:#6b7c93;margin-bottom:3px}
+
+/* ── Drag handle ── */
+.drag-handle{cursor:grab;color:#9aadbe;font-size:15px;padding:0 3px;user-select:none}
+.drag-handle:active{cursor:grabbing}
+
+/* ── Misc ── */
+.text-muted{color:#8a9bb0}
+.text-danger{color:#c62828}
+.text-success{color:#2e7d32}
+.empty{text-align:center;padding:40px 20px;color:#8a9bb0}
+.empty p{font-size:14px}
+.row-dragging td{background:#e8f0fe!important;opacity:.7}
+.warn-chip{display:inline-flex;align-items:center;gap:4px;background:#fff3e0;color:#e65100;border:1px solid #ffcc80;border-radius:6px;padding:3px 10px;font-size:12px;font-weight:600}
+
+/* ── Language switcher ── */
+.lang-switcher{border-radius:5px;padding:4px 8px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid}
+.lang-switcher option{color:#1e2a3a}
+/* On the dark navy app header — light text on a faint white pill */
+.lang-switcher-dark{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)}
+.lang-switcher-dark:focus{outline:none;border-color:rgba(255,255,255,.6)}
+/* On light backgrounds (e.g. the login page) — dark text, matches form-control */
+.lang-switcher-light{background:#fff;color:#1e2a3a;border-color:#d0dbe8}
+.lang-switcher-light:focus{outline:none;border-color:#1a6bbf}
+
+/* ── Roadmap ── */
+.roadmap-intro{max-width:760px;margin-bottom:20px}
+.roadmap-eyebrow{font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#1a6bbf;margin-bottom:6px}
+.roadmap-title{font-size:22px;font-weight:700;color:#1a3a5c;margin-bottom:8px}
+.roadmap-lede{color:#5b6b7c;font-size:14px;line-height:1.7}
+.roadmap-phases{display:flex;flex-direction:column;gap:14px;margin-bottom:20px}
+.roadmap-phase{padding:16px 20px;border-left:4px solid #c5d4e8}
+.roadmap-phase.rm-status-done{border-left-color:#2e7d32}
+.roadmap-phase.rm-status-progress{border-left-color:#1a6bbf}
+.roadmap-phase.rm-status-pending{border-left-color:#c5d4e8}
+.roadmap-phase-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.roadmap-tag{font-size:11px;font-weight:800;letter-spacing:.5px;color:#1a6bbf;background:#e3f0fd;border-radius:4px;padding:2px 7px}
+.roadmap-phase-title{font-size:16px;font-weight:700;color:#1a3a5c;flex:1}
+.roadmap-badge.rm-status-done{background:#e8f5e9;color:#2e7d32}
+.roadmap-badge.rm-status-progress{background:#e3f0fd;color:#1565c0}
+.roadmap-badge.rm-status-pending{background:#eef2f7;color:#6b7c93}
+.roadmap-meta{font-size:12.5px;color:#6b7c93;margin-bottom:8px}
+.roadmap-goal{font-size:13.5px;color:#3a4a5a;margin-bottom:10px;line-height:1.6}
+.roadmap-tasks-label{font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#8a9bb0;margin-bottom:5px}
+.roadmap-tasks{padding-left:20px;font-size:13px;color:#3a4a5a;line-height:1.8}
+.roadmap-tasks li{margin-bottom:2px}
+.roadmap-decision-list{padding-left:20px;font-size:13.5px;color:#3a4a5a;line-height:1.9}

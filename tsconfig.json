@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "lib": ["ES2022"],
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": false,
+    "declaration": false,
+    "sourceMap": false
+  },
+  // Deliberately flat include list, not "**/*.ts" — this project's frontend
+  // (src/) is a separate Vite/React build with its own JSX toolchain; only
+  // the backend files listed here are part of the P1.3+TS server port.
+  // scheduler.js/db-compat.js are excluded on purpose: they're the frozen
+  // sql.js-era regression baseline (test/scheduler.test.js) and stay
+  // untouched JS, not part of the live app.
+  "include": ["server.ts", "scheduler-pg.ts", "db-pg.ts", "config.ts", "auth.ts", "audit.ts"]
+}
