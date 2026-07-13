@@ -28,7 +28,7 @@ Open **https://localhost** (Nginx terminates TLS with a self-signed cert).
 | Planner | `planner` | `changeme-planner` |
 | Viewer | `viewer` | `changeme-viewer` |
 
-Passwords are set via `SUPERADMIN_PASSWORD` / `ADMIN_PASSWORD` / `PLANNER_PASSWORD` / `VIEWER_PASSWORD` env vars.
+Passwords are set via  `ADMIN_PASSWORD` / `PLANNER_PASSWORD` / `VIEWER_PASSWORD` env vars.
 
 ## Features
 
