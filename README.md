@@ -76,16 +76,15 @@ Frontend-only changes require rebuild (static assets are baked at build time). H
 
 ## Roles & Permissions
 
-| Feature | viewer | planner | admin | superadmin |
+| Feature | viewer | planner | admin | 
 |---|---|---|---|---|
-| View schedule | ✓ | ✓ | ✓ | ✓ |
+| View schedule | ✓ | ✓ | ✓ | 
 | Manage jobs | | ✓ | ✓ | ✓ |
-| Manage machines | | ✓ | ✓ | ✓ |
-| Manage downtime | | ✓ | ✓ | ✓ |
-| Generate schedule | | ✓ | ✓ | ✓ |
+| Manage machines | | ✓ | ✓ | 
+| Manage downtime | | ✓ | ✓ | 
+| Generate schedule | | ✓ | ✓ | 
 | Manage users | | | ✓ | ✓ |
-| System settings | | | ✓ | ✓ |
-| Audit log | | | | ✓ |
+| Audit log | | | | 
 
 ## API Endpoints
 
