@@ -74,18 +74,6 @@ docker compose up -d --force-recreate scheduler
 
 Frontend-only changes require rebuild (static assets are baked at build time). Hard refresh (Ctrl+F5) after deploy to bypass browser cache.
 
-## Roles & Permissions
-
-| Feature | viewer | planner | admin | 
-|---|---|---|---|---|
-| View schedule | ✓ | ✓ | ✓ | 
-| Manage jobs | | ✓ | ✓ | ✓ |
-| Manage machines | | ✓ | ✓ | 
-| Manage downtime | | ✓ | ✓ | 
-| Generate schedule | | ✓ | ✓ | 
-| Manage users | | | ✓ | ✓ |
-| Audit log | | | | 
-
 ## API Endpoints
 
 All under `/api`. See `server.ts` for full route definitions.
