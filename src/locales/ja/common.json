@@ -236,6 +236,7 @@
     "colQty": "数量",
     "colRolls": "ロール数",
     "colDueDate": "納期",
+    "colDueStatus": "納期状況",
     "colStatus": "状態",
     "colProgress": "進捗",
     "colProcesses": "工程",

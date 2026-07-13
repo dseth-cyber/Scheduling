@@ -6,10 +6,11 @@ import Scheduling    from './components/Scheduling';
 import Settings      from './components/Settings';
 import Login         from './components/Login';
 import LanguageSwitcher from './components/LanguageSwitcher';
+import NotificationBell from './components/NotificationBell';
 import { useAuth } from './AuthContext';
 import * as api from './api';
 
-const TAB_ICONS = { jobs: '📋', capacity: '⚙️', schedule: '📅', settings: '⚙️' };
+const TAB_ICONS = { jobs: '📋', capacity: '⚙️', schedule: '📅', notifications: '🔔', settings: '⚙️' };
 
 const ROLE_LABEL_KEY = {
   superadmin: 'auth.roleSuperadmin',
@@ -155,13 +156,16 @@ export default function App() {
   const { t } = useTranslation();
   const { isAuthenticated, isAdmin, isSuperadmin } = useAuth();
   const [tab, setTab] = useState('jobs');
+  const [settingsTab, setSettingsTab] = useState('general');
 
   if (!isAuthenticated) return <Login />;
 
-  const TABS = [
-    'jobs', 'capacity', 'schedule',
-    ...(isAdmin || isSuperadmin ? ['settings'] : []),
-  ];
+  const handleViewAllNotifs = () => {
+    setSettingsTab('notifications');
+    setTab('settings');
+  };
+
+  const TABS = ['jobs', 'capacity', 'schedule', 'settings'];
 
   return (
     <div>
@@ -178,6 +182,7 @@ export default function App() {
         </nav>
         <div style={{display:'flex', alignItems:'center', gap:10}}>
           <LanguageSwitcher variant="dark" />
+          <NotificationBell onViewAll={handleViewAllNotifs} />
           <ProfileMenu />
         </div>
       </header>
@@ -185,7 +190,7 @@ export default function App() {
         {tab==='jobs'     && <JobOrders />}
         {tab==='capacity' && <Capacity />}
         {tab==='schedule' && <Scheduling />}
-        {tab==='settings' && (isAdmin || isSuperadmin) && <Settings />}
+        {tab==='settings' && <Settings initialSub={settingsTab} />}
       </main>
     </div>
   );

@@ -235,6 +235,7 @@
     "colQty": "数量",
     "colRolls": "卷数",
     "colDueDate": "交期",
+    "colDueStatus": "交期状态",
     "colStatus": "状态",
     "colProgress": "进度",
     "colProcesses": "工序",

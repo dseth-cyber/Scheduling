@@ -878,6 +878,65 @@ app.get('/api/audit-logs/stats', requireRole('superadmin'), ah(async (req, res) 
   });
 }));
 
+// ── Notifications ──────────────────────────────────────────────────────────────
+interface NotifItem {
+  id: string; type: string; message: string; createdAt: string;
+  jobId?: number; jobNumber?: string; productCode?: string;
+}
+app.get('/api/notifications', requireAuth, ah(async (req, res) => {
+  const items: NotifItem[] = [];
+
+  // 1. Due-date warnings
+  const dueJobs = await db.prepare<{ id: number; job_number: string; product_code: string; due_date: string; status: string }>(
+    `SELECT id,job_number,product_code,due_date,status FROM job_orders
+     WHERE status NOT IN ('completed','at_risk') ORDER BY due_date`
+  ).all();
+  const today = new Date(); today.setHours(0,0,0,0);
+  const todayMs = today.getTime();
+  for (const j of dueJobs) {
+    const dueDate = new Date(j.due_date);
+    dueDate.setHours(0, 0, 0, 0);
+    const dueMs  = dueDate.getTime();
+    const diff   = Math.round((dueMs - todayMs) / 86400000);
+    const dueStr = j.due_date ? String(j.due_date).slice(0, 10) : '';
+    if (diff < 0) {
+      items.push({ id: `overdue:${j.id}`, type: 'overdue', message: `ถึงกำหนดส่งแล้ว (${dueStr})`, jobId: j.id, jobNumber: j.job_number, productCode: j.product_code, createdAt: dueStr });
+    } else if (diff === 0) {
+      items.push({ id: `due_today:${j.id}`, type: 'due_today', message: `ครบกำหนดส่งวันนี้`, jobId: j.id, jobNumber: j.job_number, productCode: j.product_code, createdAt: dueStr });
+    } else if (diff <= 3) {
+      items.push({ id: `due_soon:${j.id}`, type: 'due_soon', message: `เหลืออีก ${diff} วันถึงกำหนดส่ง`, jobId: j.id, jobNumber: j.job_number, productCode: j.product_code, createdAt: dueStr });
+    }
+  }
+
+  // 2. At-risk jobs
+  const atRiskJobs = await db.prepare<{ id: number; job_number: string; product_code: string }>(
+    `SELECT id,job_number,product_code FROM job_orders WHERE status='at_risk'`
+  ).all();
+  for (const j of atRiskJobs) {
+    items.push({ id: `at_risk:${j.id}`, type: 'at_risk', message: `มีความเสี่ยงไม่ทันกำหนดส่ง`, jobId: j.id, jobNumber: j.job_number, productCode: j.product_code, createdAt: '' });
+  }
+
+  // 3. Recent schedule generation
+  const lastSched = await db.prepare<{ actor_username: string; created_at: string; details: string | null }>(
+    `SELECT actor_username,created_at,details FROM audit_logs
+     WHERE action='generate_schedule' AND status='success'
+     ORDER BY created_at DESC LIMIT 1`
+  ).get();
+  if (lastSched) {
+    items.push({
+      id: `sched_gen:${lastSched.created_at}`, type: 'schedule_generated',
+      message: `สร้างตารางผลิตใหม่แล้ว (${lastSched.details || ''})`,
+      createdAt: lastSched.created_at,
+    });
+  }
+
+  res.json(items);
+}));
+
+app.post('/api/notifications/read-all', requireAuth, ah(async (_req, res) => {
+  res.json({ ok: true });
+}));
+
 // ── SPA fallback ──────────────────────────────────────────────────────────────
 app.get('*', (_req, res) => res.sendFile(path.join(__dirname, 'dist', 'index.html')));
 

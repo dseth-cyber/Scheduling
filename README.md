@@ -9,7 +9,7 @@ Production scheduling app for flexible packaging manufacturing. Optimizes job se
 | Frontend | React 18, Vite, i18next (TH/EN/JA/MY/ZH) |
 | Backend | Express, TypeScript |
 | Database | PostgreSQL 15 |
-| Auth | JWT + bcrypt, role-based (superadmin / admin / planner / viewer) |
+| Auth | JWT + bcrypt, role-based (admin / planner / viewer) |
 | Infrastructure | Docker Compose (Node + Nginx + Postgres) |
 
 ## Quick Start

@@ -1,20 +1,24 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../AuthContext';
 import Users from './Users';
 import AuditLog from './AuditLog';
 import SystemRoadmap from './SystemRoadmap';
 import GeneralSettings from './GeneralSettings';
+import NotificationsPage from './NotificationsPage';
 
-export default function Settings() {
+export default function Settings({ initialSub }) {
   const { t } = useTranslation();
   const { isSuperadmin } = useAuth();
-  const [sub, setSub] = useState('general');
+  const [sub, setSub] = useState(initialSub || 'general');
+
+  useEffect(() => { if (initialSub) setSub(initialSub); }, [initialSub]);
 
   const tabs = [
     { key: 'general',   label: t('settings.general') },
     { key: 'users',     label: t('settings.users') },
     ...(isSuperadmin ? [{ key: 'auditLog', label: t('settings.auditLog') }] : []),
+    { key: 'notifications', label: '🔔 แจ้งเตือน' },
     { key: 'roadmap',   label: 'แผนพัฒนาระบบ' },
   ];
 
@@ -43,6 +47,7 @@ export default function Settings() {
           {sub === 'general'  && <GeneralSettings />}
           {sub === 'users'    && <Users />}
           {sub === 'auditLog' && isSuperadmin && <AuditLog />}
+          {sub === 'notifications' && <NotificationsPage />}
           {sub === 'roadmap'  && <SystemRoadmap />}
         </div>
       </div>

@@ -72,6 +72,9 @@ export const genSchedule    = ()       => req('POST',   '/schedule/generate');
 export const moveEntry      = (eid, t, mid) => req('PUT', '/schedule/move', { entry_id: eid, new_start_time: t, machine_id: mid });
 export const lockEntry      = (id, v)  => req('PUT',    `/schedule/lock/${id}`, { is_locked: v });
 
+export const getNotifications    = ()       => req('GET',    '/notifications');
+export const readAllNotifications = ()       => req('POST',   '/notifications/read-all');
+
 export const getAuditLogs     = params => req('GET', '/audit-logs' + qs(params));
 export const getAuditLogsMeta = ()     => req('GET', '/audit-logs/meta');
 export const getAuditStats    = params => req('GET', '/audit-logs/stats' + qs(params));

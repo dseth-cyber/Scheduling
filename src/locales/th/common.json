@@ -235,6 +235,7 @@
     "colQty": "จำนวน",
     "colRolls": "ม้วน",
     "colDueDate": "วันครบกำหนด",
+    "colDueStatus": "สถานะ Due",
     "colStatus": "สถานะ",
     "colProgress": "ความคืบหน้า",
     "colProcesses": "กระบวนการ",

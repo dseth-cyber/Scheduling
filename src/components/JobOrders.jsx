@@ -72,6 +72,11 @@ export default function JobOrders() {
   const [impModal,   setImpModal]   = useState(false);
   const [sortKey,    setSortKey]    = useState(null);
   const [sortDir,    setSortDir]    = useState('asc');
+  const [search,     setSearch]     = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [dateFrom,   setDateFrom]   = useState('');
+  const [dateTo,     setDateTo]     = useState('');
+  const [hideCompleted, setHideCompleted] = useState(false);
   const fileRef = useRef();
 
   const load = async () => {
@@ -92,12 +97,31 @@ export default function JobOrders() {
 
   // ── Sorting ────────────────────────────────────────────────────────────────
   const NUMERIC_SORT_KEYS = new Set(['quantity', 'aging_rolls']);
+
+  const clearFilters = () => { setSearch(''); setStatusFilter(''); setDateFrom(''); setDateTo(''); };
+  const anyFilter = search || statusFilter || dateFrom || dateTo;
+
+  const filteredJobs = jobs.filter(j => {
+    if (hideCompleted && j.status === 'completed') return false;
+    if (statusFilter && j.status !== statusFilter) return false;
+    if (search) {
+      const q = search.toLowerCase();
+      if (!j.job_number?.toLowerCase().includes(q) &&
+          !j.product_code?.toLowerCase().includes(q) &&
+          !j.customer?.toLowerCase().includes(q) &&
+          !j.product_series?.toLowerCase().includes(q)) return false;
+    }
+    if (dateFrom && j.due_date < dateFrom) return false;
+    if (dateTo && j.due_date > dateTo) return false;
+    return true;
+  });
+
   const handleSort = key => {
     if (key===null) { setSortKey(null); return; } // restore priority/drag order
     if (sortKey===key) setSortDir(d=>d==='asc'?'desc':'asc');
     else { setSortKey(key); setSortDir('asc'); }
   };
-  const displayJobs = sortKey===null ? jobs : [...jobs].sort((a,b)=>{
+  const displayJobs = sortKey===null ? filteredJobs : [...filteredJobs].sort((a,b)=>{
     let cmp;
     if (NUMERIC_SORT_KEYS.has(sortKey)) {
       // String comparison would put "9" after "10" — these columns are numbers.
@@ -175,15 +199,21 @@ export default function JobOrders() {
     URL.revokeObjectURL(url);
   };
 
-  const dueSoon = due => {
-    const d = (new Date(due)-new Date())/86400000;
-    return d>=0 && d<=7;
+  const dueStatus = (due, status) => {
+    if (status === 'completed') return { label: 'เสร็จแล้ว', color:'#2e7d32', bg:'#e8f5e9' };
+    const d = Math.round((new Date(due)-new Date())/86400000);
+    if (d < 0) return { label: 'เกินกำหนด', color:'#c62828', bg:'#fdecea' };
+    if (d === 0) return { label: 'วันนี้', color:'#c62828', bg:'#fdecea' };
+    if (d <= 3) return { label: `เหลือ ${d} วัน`, color:'#e65100', bg:'#fff3e0' };
+    if (d <= 7) return { label: `${d} วัน`, color:'#8a6d00', bg:'#fff8e1' };
+    return { label: `${d} วัน`, color:'#2e7d32', bg:'#e8f5e9' };
   };
 
   return (
     <div>
       <div className="toolbar">
         <h2 style={{fontSize:19,fontWeight:700,color:'#1a3a5c'}}>{t('jobOrders.title')}</h2>
+        <span style={{fontSize:11.5,color:'#8a9bb0',fontWeight:500}}>({filteredJobs.length} / {jobs.length})</span>
         {scheduling && <span style={{fontSize:12,color:'#1a6bbf',fontWeight:600}}>⏳ {t('jobOrders.updatingSchedule')}</span>}
         {schedMsg && !scheduling && (
           <span style={{fontSize:12,fontWeight:600,color:schedMsg.startsWith('✅')?'#2e7d32':'#e65100'}}>{schedMsg}</span>
@@ -197,14 +227,44 @@ export default function JobOrders() {
         </>}
       </div>
 
-      <div style={{fontSize:12,color:'#8a9bb0',marginBottom:10}}>
-        {sortKey===null
-          ? <>{t('jobOrders.sortedByPriorityHint', { handle: '⠿' })}</>
-          : <>{t('jobOrders.sortedByColumnHint')}</>}
-        {' · '}<span style={{color:'#c62828'}}>{t('jobOrders.atRiskHint')}</span>
-      </div>
-
-      <div className="card">
+      <div className="card" style={{padding:'16px 18px'}}>
+        <div style={{display:'flex',justifyContent:'flex-end',gap:8,marginBottom:12,alignItems:'center',flexWrap:'wrap'}}>
+          <span style={{fontSize:12,color:'#8a9bb0',marginRight:'auto'}}>
+            {sortKey===null
+              ? <>{t('jobOrders.sortedByPriorityHint', { handle: '⠿' })}</>
+              : <>{t('jobOrders.sortedByColumnHint')}</>}
+            {' · '}<span style={{color:'#c62828'}}>{t('jobOrders.atRiskHint')}</span>
+          </span>
+          <input type="text" placeholder="🔍 ค้นหา..." value={search} onChange={e=>setSearch(e.target.value)}
+            style={{padding:'6px 10px',border:'1px solid #d0dbe8',borderRadius:5,fontSize:12.5,minWidth:180}}/>
+          <select value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}
+            style={{padding:'6px 10px',border:'1px solid #d0dbe8',borderRadius:5,fontSize:12.5}}>
+            <option value="">ทั้งหมด</option>
+            <option value="pending">รอดำเนินการ</option>
+            <option value="in_progress">กำลังดำเนินการ</option>
+            <option value="at_risk">มีความเสี่ยง</option>
+            <option value="completed">เสร็จแล้ว</option>
+          </select>
+          <input type="date" value={dateFrom} onChange={e=>setDateFrom(e.target.value)}
+            title="วันที่เริ่มต้น"
+            style={{padding:'5px 8px',border:'1px solid #d0dbe8',borderRadius:5,fontSize:12.5}}/>
+          <span style={{color:'#8a9bb0',fontSize:12}}>ถึง</span>
+          <input type="date" value={dateTo} onChange={e=>setDateTo(e.target.value)}
+            title="วันที่สิ้นสุด"
+            style={{padding:'5px 8px',border:'1px solid #d0dbe8',borderRadius:5,fontSize:12.5}}/>
+          {anyFilter && (
+            <button onClick={clearFilters}
+              style={{padding:'5px 12px',background:'none',border:'1px solid #d0dbe8',borderRadius:5,
+                fontSize:12,fontWeight:600,color:'#5a6a7a',cursor:'pointer'}}>
+              ✕ ล้าง
+            </button>
+          )}
+          <label style={{fontSize:12,fontWeight:600,color:'#5a6a7a',display:'flex',alignItems:'center',gap:4,cursor:'pointer',whiteSpace:'nowrap'}}>
+            <input type="checkbox" checked={hideCompleted} onChange={e=>setHideCompleted(e.target.checked)}
+              style={{width:14,height:14,accentColor:'#1a6bbf',cursor:'pointer'}}/>
+            ซ่อนรายการที่เสร็จแล้ว
+          </label>
+        </div>
         <div className="tbl-wrap">
           <table>
             <thead><tr>
@@ -216,43 +276,45 @@ export default function JobOrders() {
               <th style={{cursor:'pointer'}} onClick={()=>handleSort('quantity')}>{t('jobOrders.colQty')}{sortIcon('quantity')}</th>
               <th style={{cursor:'pointer'}} onClick={()=>handleSort('aging_rolls')}>{t('jobOrders.colRolls')}{sortIcon('aging_rolls')}</th>
               <th style={{cursor:'pointer'}} onClick={()=>handleSort('due_date')}>{t('jobOrders.colDueDate')}{sortIcon('due_date')}</th>
+              <th style={{cursor:'pointer'}} onClick={()=>handleSort('due_date')}>{t('jobOrders.colDueStatus')}{sortIcon('due_date')}</th>
               <th style={{cursor:'pointer'}} onClick={()=>handleSort('status')}>{t('jobOrders.colStatus')}{sortIcon('status')}</th>
               <th style={{cursor:'pointer'}} onClick={()=>handleSort('current_process')}>{t('jobOrders.colProgress')}{sortIcon('current_process')}</th>
               <th>{t('jobOrders.colProcesses')}</th>
               <th>{t('common.actionsCol')}</th>
             </tr></thead>
             <tbody>
-              {jobs.length===0 && (
-                <tr><td colSpan={12} className="empty"><p>{t('jobOrders.emptyJobs')}</p></td></tr>
+                {jobs.length===0 && (
+                <tr><td colSpan={13} className="empty"><p>{t('jobOrders.emptyJobs')}</p></td></tr>
               )}
               {displayJobs.map((j,i)=>{
                 const atRisk = j.status==='at_risk';
-                const soon   = dueSoon(j.due_date);
+                const done = j.status==='completed';
                 return (
                   <tr key={j.id}
-                    draggable={sortKey===null && isPlanner}
-                    onDragStart={()=>sortKey===null&&isPlanner&&onDragStart(i)}
-                    onDragOver={e=>sortKey===null&&isPlanner&&onDragOver(e,i)}
-                    onDrop={e=>sortKey===null&&isPlanner&&onDrop(e,i)}
+                    draggable={sortKey===null && isPlanner && !done}
+                    onDragStart={()=>sortKey===null&&isPlanner&&!done&&onDragStart(i)}
+                    onDragOver={e=>sortKey===null&&isPlanner&&!done&&onDragOver(e,i)}
+                    onDrop={e=>sortKey===null&&isPlanner&&!done&&onDrop(e,i)}
                     className={overIdx===i?'row-dragging':''}
-                    style={{borderLeft:`4px solid ${atRisk?'#c62828':'transparent'}`}}>
-                    <td>{sortKey===null && isPlanner && <span className="drag-handle">⠿</span>}</td>
+                    style={{opacity:done?0.55:1,borderLeft:`4px solid ${atRisk?'#c62828':'transparent'}`}}>
+                    <td>{sortKey===null && isPlanner && !done && <span className="drag-handle">⠿</span>}</td>
                     <td style={{color:'#8a9bb0',fontWeight:600}}>{i+1}</td>
-                    <td style={{fontWeight:600}}>{j.job_number}</td>
+                    <td style={{fontWeight:600,textDecoration:done?'line-through':'none'}}>{j.job_number}</td>
                     <td>
-                      <div style={{fontWeight:500}}>{j.product_code}</div>
+                      <div style={{fontWeight:500,textDecoration:done?'line-through':'none'}}>{j.product_code}</div>
                       {j.product_series && <div style={{fontSize:11,color:'#8a9bb0'}}>{t('jobOrders.seriesLabel', { series: j.product_series })}</div>}
                     </td>
-                    <td>{j.customer||<span className="text-muted">—</span>}</td>
-                    <td>{Number(j.quantity||0).toLocaleString()}</td>
-                    <td>{j.needs_aging ? (j.aging_rolls||0) : <span className="text-muted">—</span>}</td>
-                    <td style={{color:atRisk?'#c62828':soon?'#e65100':'inherit',fontWeight:atRisk||soon?600:400}}>
-                      {j.due_date}{atRisk&&' ⚠️'}
-                    </td>
+                    <td style={{textDecoration:done?'line-through':'none'}}>{j.customer||<span className="text-muted">—</span>}</td>
+                    <td style={{textDecoration:done?'line-through':'none'}}>{Number(j.quantity||0).toLocaleString()}</td>
+                    <td style={{textDecoration:done?'line-through':'none'}}>{j.needs_aging ? (j.aging_rolls||0) : <span className="text-muted">—</span>}</td>
+                    <td style={{color:dueStatus(j.due_date,j.status).color,fontWeight:600,textDecoration:done?'line-through':'none'}}>{j.due_date}{atRisk&&' ⚠️'}</td>
+                    <td><span style={{fontSize:11,fontWeight:600,color:dueStatus(j.due_date,j.status).color,
+                      background:dueStatus(j.due_date,j.status).bg,borderRadius:4,padding:'2px 7px',
+                      whiteSpace:'nowrap'}}>{dueStatus(j.due_date,j.status).label}</span></td>
                     <td><span className={`badge badge-${j.status}`}>{STATUS_LABEL[j.status]||j.status}</span></td>
-                    <td>{j.current_process
+                    <td>{j.current_process && !done
                       ? <span className="badge badge-in_progress">{PROCESSES.find(p=>p.key===j.current_process)?.label||j.current_process}</span>
-                      : <span className="text-muted" style={{fontSize:12}}>{t('status.pending')}</span>}
+                      : <span className="text-muted" style={{fontSize:12}}>{done?t('status.completed'):t('status.pending')}</span>}
                     </td>
                     <td>
                       <div style={{display:'flex',gap:3,flexWrap:'wrap'}}>

@@ -235,6 +235,7 @@
     "colQty": "အရေအတွက်",
     "colRolls": "လုံးရေ",
     "colDueDate": "သတ်မှတ်ရက်",
+    "colDueStatus": "သတ်မှတ်ရက် အခြေအနေ",
     "colStatus": "အခြေအနေ",
     "colProgress": "တိုးတက်မှု",
     "colProcesses": "လုပ်ငန်းစဉ်များ",

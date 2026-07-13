@@ -237,6 +237,7 @@
     "colQty": "Qty",
     "colRolls": "Rolls",
     "colDueDate": "Due Date",
+    "colDueStatus": "Due Status",
     "colStatus": "Status",
     "colProgress": "Progress",
     "colProcesses": "Processes",
